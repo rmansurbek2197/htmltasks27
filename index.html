@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Upload Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <h1>File Upload Dashboard</h1>
+        <form id="upload-form">
+            <input type="file" id="file-input" multiple>
+            <button type="submit">Upload Files</button>
+            <div id="file-list"></div>
+        </form>
+        <div id="upload-progress"></div>
+        <div id="upload-stats">
+            <p>Total Files: <span id="total-files">0</span></p>
+            <p>Uploaded Files: <span id="uploaded-files">0</span></p>
+            <p>Failed Uploads: <span id="failed-uploads">0</span></p>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
+
+<div class="modal" id="upload-modal">
+    <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2>Upload File</h2>
+        <form id="upload-form-modal">
+            <input type="file" id="file-input-modal" multiple>
+            <button type="submit">Upload File</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    const fileInput = document.getElementById('file-input');
+    const uploadForm = document.getElementById('upload-form');
+    const fileList = document.getElementById('file-list');
+    const uploadProgress = document.getElementById('upload-progress');
+    const uploadStats = document.getElementById('upload-stats');
+    const totalFiles = document.getElementById('total-files');
+    const uploadedFiles = document.getElementById('uploaded-files');
+    const failedUploads = document.getElementById('failed-uploads');
+    let uploadedFilesCount = 0;
+    let failedUploadsCount = 0;
+
+    uploadForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const files = fileInput.files;
+        const formData = new FormData();
+        for (let i = 0; i < files.length; i++) {
+            formData.append('files[]', files[i]);
+        }
+        fetch('/upload', {
+            method: 'POST',
+            body: formData,
+        })
+        .then((response) => response.json())
+        .then((data) => {
+            uploadedFilesCount += data.uploaded;
+            failedUploadsCount += data.failed;
+            totalFiles.textContent = files.length;
+            uploadedFiles.textContent = uploadedFilesCount;
+            failedUploads.textContent = failedUploadsCount;
+            fileList.innerHTML = '';
+            data.files.forEach((file) => {
+                const fileListItem = document.createElement('li');
+                fileListItem.textContent = file.name;
+                fileList.appendChild(fileListItem);
+            });
+        })
+        .catch((error) => console.error(error));
+    });
+</script>
